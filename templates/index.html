@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>🎵 Descargador MP3 de YouTube</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    text-align: center;
+    background: linear-gradient(135deg, #1a1a1a, #444);
+    color: white;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  input, button {
+    padding: 10px;
+    margin: 10px;
+    font-size: 18px;
+    border-radius: 8px;
+  }
+  input { width: 60%; border: none; }
+  button { background: #ff4444; color: white; cursor: pointer; border: none; }
+  button:hover { background: #ff6666; }
+</style>
+</head>
+<body>
+  <h1>🎶 Descargador de YouTube a MP3</h1>
+  <input type="text" id="url" placeholder="Pega el enlace de YouTube aquí">
+  <button onclick="descargar()">Descargar MP3</button>
+  <p id="estado"></p>
+
+  <script>
+    // Detecta el portapapeles al abrir la página
+    window.addEventListener("load", async () => {
+      try {
+        const texto = await navigator.clipboard.readText();
+        if (texto.includes("youtube.com")) {
+          document.getElementById("url").value = texto;
+          document.getElementById("estado").innerText = "🎬 Enlace detectado automáticamente";
+        }
+      } catch (err) {
+        console.log("No se pudo acceder al portapapeles:", err);
+      }
+    });
+
+    async function descargar() {
+      const url = document.getElementById("url").value.trim();
+      if (!url) {
+        document.getElementById("estado").innerText = "❌ Ingresa un enlace válido";
+        return;
+      }
+
+      document.getElementById("estado").innerText = "⬇️ Descargando...";
+      const respuesta = await fetch("/descargar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ url })
+      });
+      const resultado = await respuesta.json();
+
+      if (resultado.mensaje) {
+        document.getElementById("estado").innerText = resultado.mensaje;
+      } else {
+        document.getElementById("estado").innerText = "⚠️ Error: " + resultado.error;
+      }
+    }
+  </script>
+</body>
+</html>
